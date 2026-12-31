@@ -281,6 +281,96 @@ test("Tekrarlanabilir olmayan işlem 503 alsa da yinelenmez", async () => {
   assert.deepEqual(waits, []);
 });
 
+test("Sahte saat gerçek duvar saatinden bağımsız bütçe uygular", async () => {
+  let clock = 0;
+  let attempts = 0;
+  const waits = [];
+  const result = await retryWithBudget(async () => {
+    attempts++;
+    await pause(25);
+    if (attempts < 3) throw new ServiceError("HTTP 503");
+    return "ok";
+  }, {
+    maxAttempts: 4,
+    baseDelay: 2,
+    budgetMs: 10,
+    random: () => 0,
+    now: () => clock,
+    wait: async ms => { waits.push(ms); clock += ms; },
+    createTimeoutSignal: () => null
+  });
+  assert.equal(result, "ok");
+  assert.equal(attempts, 3);
+  assert.deepEqual(waits, [1, 2]);
+});
+
+test("Bekleme sırasında kullanıcı iptali yeni denemeyi başlatmaz", async () => {
+  const controller = new AbortController();
+  const waiting = Promise.withResolvers();
+  let calls = 0;
+  const result = retryWithBudget(() => {
+    calls++;
+    throw new ServiceError("HTTP 503");
+  }, {
+    signal: controller.signal,
+    baseDelay: 200,
+    budgetMs: 4000,
+    random: () => 1,
+    wait: async (ms, value, options) => {
+      waiting.resolve();
+      return pause(ms, value, options);
+    }
+  });
+  await waiting.promise;
+  controller.abort();
+  await assert.rejects(result, { name: "AbortError" });
+  assert.equal(calls, 1);
+});
+
+test("Retry-After kalan süre bütçesini aşarsa bekleme başlamaz", async () => {
+  let calls = 0;
+  const waits = [];
+  const failure = new ServiceError("HTTP 503", 5000);
+  await assert.rejects(retryWithBudget(() => {
+    calls++;
+    throw failure;
+  }, {
+    baseDelay: 50,
+    budgetMs: 500,
+    random: () => 0,
+    wait: async ms => { waits.push(ms); }
+  }), error => error === failure);
+  assert.equal(calls, 1);
+  assert.deepEqual(waits, []);
+});
+
+test("Süre aşımı, kullanıcı iptali ve 503 ayrı hata ve deneme sayısı üretir", async () => {
+  let timeoutCalls = 0;
+  await assert.rejects(retryWithBudget(signal => {
+    timeoutCalls++;
+    return pause(500, undefined, { signal });
+  }, { budgetMs: 10 }), { name: "TimeoutError" });
+  assert.equal(timeoutCalls, 1);
+
+  const controller = new AbortController();
+  let cancelCalls = 0;
+  const cancelled = retryWithBudget(signal => {
+    cancelCalls++;
+    controller.abort();
+    signal.throwIfAborted();
+  }, { signal: controller.signal, budgetMs: 1000 });
+  await assert.rejects(cancelled, { name: "AbortError" });
+  assert.equal(cancelCalls, 1);
+
+  let busyCalls = 0;
+  await assert.rejects(retryWithBudget(() => {
+    busyCalls++;
+    throw new ServiceError("HTTP 503");
+  }, { maxAttempts: 3, baseDelay: 1, budgetMs: 500, random: () => 0 }),
+  error => error instanceof ServiceError && error.name === "Error" && error.message === "HTTP 503");
+  assert.equal(busyCalls, 3);
+});
+
 test("Erken ret ayrı süreçlerde çıkış kodunu ve iptali doğrular", () => {
   const script = fileURLToPath(new URL("./B12.erken.mjs", import.meta.url));
   const run = mode => spawnSync(

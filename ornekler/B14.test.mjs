@@ -218,3 +218,30 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
     await closed.promise;
   });
 }
+
+test("store geçersiz kilit bekleme süresini reddeder, sıfırı kabul eder", t => {
+  for (const badWait of [2147483648, Number.MAX_SAFE_INTEGER, -1, 1.5, NaN, Infinity, "250", null, "250; DROP TABLE rooms"]) {
+    assert.throws(() => store(":memory:", badWait), RangeError);
+  }
+  const upper = store(":memory:", 2147483647);
+  t.after(upper.close);
+  assert.equal(upper.db.prepare("PRAGMA busy_timeout").get().timeout, 2147483647);
+  const db = store(":memory:", 0);
+  t.after(db.close);
+  assert.equal(db.db.prepare("PRAGMA busy_timeout").get().timeout, 0);
+  assert.equal(db.list().length, 2);
+});
+
+test("Sorgu dizgisi yol eşleşmesini bozmaz", async t => {
+  const api = await start(t);
+  const rooms = await fetch(api.base + "/rooms?min=5");
+  assert.equal(rooms.status, 200);
+  assert.equal((await rooms.json()).length, 2);
+  const page = await fetch(api.base + "/?demo=1");
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get("content-type"), /text\/html/);
+  const method = await fetch(api.base + "/reservations?x=1");
+  assert.equal(method.status, 405);
+  assert.equal(method.headers.get("allow"), "POST");
+  assert.equal((await fetch(api.base + "/bilinmeyen?min=5")).status, 404);
+});

@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "error:grade": "tsc --noEmit --strict --target es2022 --module nodenext --allowImportingTsExtensions --skipLibCheck cozumler/B10.hata.ts",
-    "types": "tsc -p tsconfig.json",
+    "types": "tsc -p tsconfig.node.json && tsc -p tsconfig.json",
+    "types:node": "tsc -p tsconfig.node.json",
+    "types:ui": "tsc -p tsconfig.json",
     "error": "tsc --noEmit --strict --target es2022 --module nodenext --allowImportingTsExtensions --skipLibCheck B10.hata.ts",
     "start": "node B11.server.mjs",
     "browser": "node --test B11.browser.mjs B11.yaris.browser.mjs"

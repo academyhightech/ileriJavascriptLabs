@@ -1,6 +1,6 @@
 # İleri JavaScript · Uygulamalar
 
-**v0.3.0 geliştirme sürümü** · [Hazırlık testi](ornekler/B01.hazirlik.test.mjs) · [Akış hatası ve iptal](ornekler/B04.pipeline.test.mjs) · [Erken ret](ornekler/B06.erken.test.mjs)
+**v0.3.1 geliştirme sürümü** · [Hazırlık testi](ornekler/B01.hazirlik.test.mjs) · [Akış hatası ve iptal](ornekler/B04.pipeline.test.mjs) · [Erken ret](ornekler/B06.erken.test.mjs)
 
 Prof. Dr. Ismail KIRBAS · [academy/hightech](http://www.academyhightech.com) · info@academyhightech.com
 
@@ -25,7 +25,7 @@ npm --prefix ornekler run types
 | 02 | [B02.mjs](ornekler/B02.mjs) |
 | 03 | [B03.mjs](ornekler/B03.mjs) |
 | 04 | [B04.mjs](ornekler/B04.mjs) |
-| 05 | [Gözlemci](ornekler/B05.mjs) · [Doluluk panosu](ornekler/B05.pano.mjs) · [Dokuz test](ornekler/B05.pano.test.mjs) · [Anons sırası](ornekler/B05.sira.mjs) |
+| 05 | [Gözlemci](ornekler/B05.mjs) · [Doluluk panosu](ornekler/B05.pano.mjs) · [On test](ornekler/B05.pano.test.mjs) · [Anons sırası](ornekler/B05.sira.mjs) |
 | 06 | [B06.mjs](ornekler/B06.mjs) |
 | 07 | [B07.mjs](ornekler/B07.mjs) |
 | 08 | [B08.mjs](ornekler/B08.mjs) |

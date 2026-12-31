@@ -111,3 +111,19 @@ for (const begin of ["BEGIN IMMEDIATE", "BEGIN"]) {
     }
   });
 }
+
+test("Büyük harfli UUID kabul edilir, küçük harfle eşitlenip tek satış kalır", async t => {
+  const api = await start(t, safeService);
+  const lower = randomUUID();
+  const upper = lower.toUpperCase();
+  const first = await api.sell(upper);
+  assert.equal(first.status, 201);
+  assert.equal(first.body.sale, lower);
+  const again = await api.sell(lower);
+  assert.equal(again.status, 200);
+  assert.deepEqual(again.body, first.body);
+  assert.equal(await api.used(), 16);
+  for (const bad of ["", "123", lower.replace(/[0-9a-f]/, "g"), lower.slice(0, -1)]) {
+    assert.equal((await api.sell(bad)).status, 400);
+  }
+});

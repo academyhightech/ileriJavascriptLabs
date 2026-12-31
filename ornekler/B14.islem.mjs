@@ -8,7 +8,7 @@ import { DatabaseSync } from "node:sqlite";
 import { shutdown } from "./B09.iz.mjs";
 import { service, store } from "./B14.mjs";
 
-const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 // Satış kimliğini, talebi ve sonucu dolulukla aynı işlemde saklar.
 export function ledger(file) {
@@ -51,8 +51,10 @@ export function safeService(file, hooks = {}) {
     ...hooks,
     open: ledger,
     sell(db, { room, count }, req) {
-      const sale = req.headers["idempotency-key"];
-      return uuid.test(sale) ? db.sell(sale, room, count) : [400];
+      const raw = req.headers["idempotency-key"];
+      return typeof raw === "string" && uuid.test(raw)
+        ? db.sell(raw.toLowerCase(), room, count)
+        : [400];
     }
   });
 }

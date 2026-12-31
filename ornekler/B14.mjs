@@ -41,6 +41,9 @@ export async function experiment(serial) {
 }
 
 export function store(file, wait = 250) {
+  if (!Number.isSafeInteger(wait) || wait < 0 || wait > 2147483647) {
+    throw new RangeError("Kilit bekleme süresi 0 ile 2147483647 arasında tam sayı olmalı");
+  }
   const db = new DatabaseSync(file, { timeout: 2000 });
   db.exec(`
     CREATE TABLE IF NOT EXISTS rooms (
@@ -48,7 +51,7 @@ export function store(file, wait = 250) {
       used INTEGER NOT NULL CHECK (used BETWEEN 0 AND capacity)
     ) STRICT;
     INSERT OR IGNORE INTO rooms VALUES ('A',24,20), ('B',32,12);
-    PRAGMA busy_timeout = ${Number(wait)};
+    PRAGMA busy_timeout = ${wait};
   `);
   const list = db.prepare("SELECT * FROM rooms ORDER BY id");
   const update = db.prepare(`
@@ -131,13 +134,14 @@ export function service(file = ":memory:", {
       const local = "127.0.0.1:" + server.address()?.port;
       if (req.headers.host !== local ||
           (req.headers.origin && req.headers.origin !== "http://" + local)) return send(403);
-      if (req.method === "GET" && pages.has(req.url)) {
-        const [content, type] = pages.get(req.url);
+      const [path] = (req.url ?? "/").split("?", 1);
+      if (req.method === "GET" && pages.has(path)) {
+        const [content, type] = pages.get(path);
         res.writeHead(200, { "Content-Type": type + "; charset=utf-8" });
         return res.end(content);
       }
-      if (req.method === "GET" && req.url === "/rooms") return send(200, db.list());
-      if (req.url !== "/reservations") return send(404);
+      if (req.method === "GET" && path === "/rooms") return send(200, db.list());
+      if (path !== "/reservations") return send(404);
       if (req.method !== "POST") {
         res.setHeader("Allow", "POST");
         return send(405);

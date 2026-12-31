@@ -87,3 +87,14 @@ test("Ekran hatası kabul edilen grubu geri almaz", () => {
   assert.throws(() => panel.request(3), error => error === failure);
   assert.equal(room.occupied, 23);
 });
+
+test("Geçersiz hedef kapasitesi yazmayı ve NaN ekranını engeller", () => {
+  for (const badCapacity of [undefined, null, "24", 0, -1, 1.5, NaN, Infinity]) {
+    const room = { capacity: badCapacity, occupied: 20 };
+    const { write, frames } = setup(room);
+    assert.equal(write(21), false);
+    assert.equal(write(0), false);
+    assert.equal(room.occupied, 20);
+    assert.deepEqual(frames, []);
+  }
+});

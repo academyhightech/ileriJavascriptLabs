@@ -66,12 +66,16 @@ export async function retryWithBudget(get, {
   idempotent = true,
   random = Math.random,
   now = Date.now,
-  wait = pause
+  wait = pause,
+  createTimeoutSignal = AbortSignal.timeout
 } = {}) {
   signal?.throwIfAborted();
   const deadline = now() + budgetMs;
-  const budget = AbortSignal.timeout(budgetMs);
-  const limit = signal ? AbortSignal.any([signal, budget]) : budget;
+  const budget = createTimeoutSignal?.(budgetMs);
+  const signals = [signal, budget].filter(Boolean);
+  const limit = signals.length > 1
+    ? AbortSignal.any(signals)
+    : signals[0] ?? new AbortController().signal;
   for (let attempt = 1; ; attempt++) {
     try {
       const result = await get(limit);

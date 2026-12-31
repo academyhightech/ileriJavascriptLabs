@@ -10,5 +10,5 @@
     "jsx": "react-jsx",
     "skipLibCheck": true
   },
-  "include": ["B10.ts","B10.sonuc.ts", "B10.deney.ts", "B10.iddia.ts", "cozumler/B10.lab.ts", "B11*.ts", "B11*.tsx", "cozumler/B11*.ts", "cozumler/B11*.tsx"]
+  "include": ["B11*.ts", "B11*.tsx", "cozumler/B11*.ts", "cozumler/B11*.tsx"]
 }

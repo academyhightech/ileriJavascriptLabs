@@ -8,9 +8,15 @@ test("Tarama geçmişi ve sınav formları", async t => {
   const server = await createDemo(true);
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
-  t.after(() => server[Symbol.asyncDispose]());
-  const browser = await chromium.launch({ channel: "chrome" });
-  t.after(() => browser.close());
+  let browser;
+  t.after(async () => {
+    try {
+      await browser?.close();
+    } finally {
+      await server[Symbol.asyncDispose]();
+    }
+  });
+  browser = await chromium.launch({ channel: "chrome" });
   const page = await browser.newPage();
   page.setDefaultTimeout(5000);
   const errors = [];
