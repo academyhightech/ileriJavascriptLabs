@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salon taraması · İleri JavaScript · Bölüm 11</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#162f36;font:1rem/1.55 system-ui}
+main{width:min(1100px,90%);margin:9vh auto}header{border-top:4px solid;padding:1rem 0 2rem}
+h1{font:normal clamp(2.4rem,6vw,5rem)/1.06 Georgia;margin:1rem 0;letter-spacing:-.045em}
+p{max-width:60ch}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:1.2rem}
+section{border-top:2px solid #007067;padding:1.5rem;background:white}h2{margin:0 0 1.4rem}
+form{display:grid;grid-template-columns:1fr auto;gap:.75rem;align-items:end}
+input,button{font:inherit;border:1px solid #6a817c;border-radius:.3rem;padding:.6rem .9rem;height:3rem}
+input{display:block;width:100%;margin-top:.4rem}button{background:#00685f;color:white;cursor:pointer}
+button:disabled{opacity:.6}output{grid-column:1/-1;padding-top:1rem;border-top:1px solid #d2dfda;min-height:5rem}
+</style>
+<main>
+<header>
+<h1>Salon taraması</h1>
+<p>Üç kişilik bir grup için kaç salon uygun? Her panelde önce 7, ardından 7x ile deneyin. Sonuçları karşılaştırın.</p></header>
+<article>
+<section><h2>React</h2><div id="react"></div></section>
+<section><h2>Vue</h2><div id="vue"></div></section>
+<section><h2>Angular</h2><report-panel id="angular"></report-panel></section>
+</article>
+</main>
+<script type="module" src="/react.js"></script>
+<script type="module" src="/vue.js"></script>
+<script type="module" src="/angular.js"></script>
+</html>

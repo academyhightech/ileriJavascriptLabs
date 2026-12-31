@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salon tarama deneyi</title>
+<style>
+body{margin:5vh auto;padding:0 1rem;max-width:52rem;font:1.05rem/1.55 system-ui;color:#143143;background:#f6faf9}
+button,select{font:inherit;padding:.55rem;margin:.2rem;border:1px solid #17645c;border-radius:.4rem}
+button{color:white;background:#17645c}button:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:.5rem;border-bottom:1px solid #abc6c2}
+td:first-child,th:first-child{text-align:left}div{overflow:auto}
+</style>
+<h1>Salon tarama deneyi</h1>
+<label>Kayıt sayısı <select id="size"><option value="10">10</option>
+<option selected value="100000000">100 milyon</option>
+<option value="200000000">200 milyon</option></select></label>
+<p><button id="main">Ana iş parçacığı</button>
+<button id="worker">Web Worker</button></p>
+<button id="probe">Yanıtı ölç</button> <output id="delay">Henüz ölçülmedi</output>
+<p id="status" role="status">Bir yöntem seçin. Tarama sırasında Yanıtı ölç düğmesine basın.</p>
+<div><table><caption>Tarama sonuçları ve süreler (ms)</caption>
+<thead><tr><th>Yöntem</th><th>Kayıt</th><th>Uygun</th><th>Hesap</th><th>Toplam</th><th>En uzun aralık</th><th>Tıklama</th></tr></thead>
+<tbody></tbody></table></div>
+<script type="module">
+import { run } from "./B07.page.mjs";
+const el = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("tr-TR", {maximumFractionDigits: 1});
+let probes = [];
+let lastRun;
+function recordProbe() {
+  if (!lastRun) return;
+  const { start, total, cell } = lastRun;
+  const hit = probes.find(p => p.time >= start && p.time < start + total);
+  cell.textContent = hit ? fmt(hit.ms) : "—";
+}
+el("probe").onclick = event => {
+  const ms = performance.now() - event.timeStamp;
+  if (el("main").disabled || (lastRun && event.timeStamp < lastRun.start + lastRun.total)) {
+    probes.push({ time: event.timeStamp, ms });
+    recordProbe();
+  }
+  el("delay").textContent = "Tıklama işleyicisine kadar " + fmt(ms) + " ms";
+};
+for (const id of ["main", "worker"]) {
+  el(id).onclick = async () => {
+    probes = [];
+    lastRun = undefined;
+    el("delay").textContent = "Henüz ölçülmedi";
+    const n = Number(el("size").value);
+    const controls = [el("main"), el("worker"), el("size")];
+    controls.forEach(c => c.disabled = true);
+    el("status").textContent = "Taranıyor…";
+    let hidden = document.hidden;
+    const check = () => { hidden ||= document.hidden; };
+    document.addEventListener("visibilitychange", check);
+    try {
+      const r = await run(n, id === "worker");
+      if (hidden) throw new Error("Sekme gizlendi. Ölçümü tekrarlayın.");
+      const row = document.querySelector("tbody").insertRow();
+      row.insertCell().textContent = el(id).textContent;
+      for (const v of [n, r.count, r.compute, r.total, r.gap]) {
+        row.insertCell().textContent = fmt(v);
+      }
+      lastRun = { start: r.start, total: r.total, cell: row.insertCell() };
+      recordProbe();
+      el("status").textContent = "Tarama tamamlandı.";
+    } catch (error) {
+      el("status").textContent = error.message;
+    } finally {
+      document.removeEventListener("visibilitychange", check);
+      controls.forEach(c => c.disabled = false);
+    }
+  };
+}
+</script>
+</html>
