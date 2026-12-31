@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { countFits } from "../B07.mjs";
+import { rows as parseRows } from "../B07.csv.mjs";
 import { countPassed } from "./B07.sinav.mjs";
 
 function expected(n) {
@@ -72,4 +73,35 @@ test("Sınavda geçersiz kayıt sayıları reddedilir", () => {
   for (const n of [0, -1, 1.5, "101", NaN, 200_000_001]) {
     assert.throws(() => countPassed(n), RangeError);
   }
+});
+
+async function sendChunks(transfer) {
+  const bytes = new TextEncoder().encode("Çorlu;3\r\nUrla;2");
+  const parts = [bytes.slice(0, 1).buffer, bytes.slice(1).buffer];
+  const before = parts.map(b => b.byteLength);
+  const transferred = structuredClone(parts, { transfer: transfer ? parts : [] });
+  const records = await Array.fromAsync(parseRows(transferred));
+  return { parts, before, after: parts.map(b => b.byteLength), records };
+}
+
+test("Kopyalama tamponları korur, aktarım sıfırlar", async () => {
+  const expectedRecords = [["Çorlu", "3"], ["Urla", "2"]];
+  const copied = await sendChunks(false);
+  assert.deepEqual(copied.before, [1, 15]);
+  assert.deepEqual(copied.after, [1, 15]);
+  assert.deepEqual(copied.records, expectedRecords);
+
+  const moved = await sendChunks(true);
+  assert.deepEqual(moved.before, [1, 15]);
+  assert.deepEqual(moved.after, [0, 0]);
+  assert.deepEqual(moved.records, expectedRecords);
+  assert.throws(() => structuredClone(moved.parts, { transfer: moved.parts }),
+    error => error.name === "DataCloneError");
+});
+
+test("Aktarım listesi boş bırakılınca yalnızca uzunluk sıfırlama denetimi başarısız olur", async () => {
+  const withoutTransfer = await sendChunks(false);
+  assert.deepEqual(withoutTransfer.records, [["Çorlu", "3"], ["Urla", "2"]]);
+  assert.throws(() => assert.deepEqual(withoutTransfer.after, [0, 0]),
+    assert.AssertionError);
 });

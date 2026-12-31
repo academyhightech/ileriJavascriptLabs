@@ -1,8 +1,10 @@
 import { createServer } from "node:http";
+import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { shutdown } from "./B09.iz.mjs";
 
 export function roomQueue() {
   const tails = new Map();
@@ -38,7 +40,7 @@ export async function experiment(serial) {
   return { reads, codes, used };
 }
 
-export function store(file) {
+export function store(file, wait = 250) {
   const db = new DatabaseSync(file, { timeout: 2000 });
   db.exec(`
     CREATE TABLE IF NOT EXISTS rooms (
@@ -46,6 +48,7 @@ export function store(file) {
       used INTEGER NOT NULL CHECK (used BETWEEN 0 AND capacity)
     ) STRICT;
     INSERT OR IGNORE INTO rooms VALUES ('A',24,20), ('B',32,12);
+    PRAGMA busy_timeout = ${Number(wait)};
   `);
   const list = db.prepare("SELECT * FROM rooms ORDER BY id");
   const update = db.prepare(`
@@ -54,10 +57,32 @@ export function store(file) {
     RETURNING id, used, capacity
   `);
   return {
+    db,
     list: () => list.all(),
-    reserve: (room, count) => update.get(count, room, count),
+    // all() komutu sonuna kadar yürütür, kilit hatası gizli kalmaz.
+    reserve: (room, count) => update.all(count, room, count)[0],
     close: () => db.close()
   };
+}
+
+export class ReservationError extends Error {
+  constructor(id, cause) {
+    super("İstek tamamlanamadı", { cause });
+    this.name = "ReservationError";
+    this.id = id;
+  }
+}
+
+function logError({ id, name, cause }) {
+  console.error(JSON.stringify({ id, name, cause: cause?.message ?? String(cause) }));
+}
+
+// SQLite'ın genişletilmiş kodlarında son bayt ana hatayı verir. 5, SQLITE_BUSY demektir.
+const isBusy = error => (error?.errcode & 255) === 5;
+
+function sellSeats(db, { room, count }) {
+  const row = db.reserve(room, count);
+  return row ? [201, row] : [409];
 }
 
 async function parse(req) {
@@ -88,10 +113,14 @@ const pages = new Map([
   ["/worker.js", ["B14.worker.mjs", "text/javascript"]]
 ].map(([path, [file, type]]) => [path, [readFileSync(new URL(file, import.meta.url)), type]]));
 
-export function service(file = ":memory:", { beforeWrite, afterWrite } = {}) {
-  const db = store(file);
+export function service(file = ":memory:", {
+  beforeWrite, afterWrite, onError = logError, open = store, sell = sellSeats
+} = {}) {
+  const db = open(file);
   const enqueue = roomQueue();
   const server = createServer(async (req, res) => {
+    const id = randomUUID();
+    res.setHeader("X-Request-Id", id);
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'");
     const send = (code, data = {}) => {
@@ -118,15 +147,22 @@ export function service(file = ":memory:", { beforeWrite, afterWrite } = {}) {
         req.resume();
         return send(body);
       }
-      const { room, count } = body;
-      const row = await enqueue(room, async () => {
-        await beforeWrite?.(room);
-        return db.reserve(room, count);
+      const [code, data] = await enqueue(body.room, async () => {
+        await beforeWrite?.(body.room);
+        return sell(db, body, req);
       });
-      if (!row) return send(409);
-      await afterWrite?.(row);
-      send(201, row);
-    } catch {
+      if (code === 201) await afterWrite?.(data);
+      send(code, data);
+    } catch (cause) {
+      if (req.errored) return;
+      if (isBusy(cause)) {
+        res.setHeader("Retry-After", "1");
+        return send(503);
+      }
+      const error = new ReservationError(id, cause);
+      Promise.resolve().then(() => onError(error)).catch(() => {
+        console.error("Kayıt başarısız", id);
+      });
       if (!res.headersSent) send(500);
     }
   });
@@ -134,10 +170,22 @@ export function service(file = ":memory:", { beforeWrite, afterWrite } = {}) {
   return server;
 }
 
+export function closeOnSignal(server, done = () => console.log("Gişe kapandı")) {
+  const signals = ["SIGINT", "SIGTERM"];
+  const stop = async () => {
+    for (const signal of signals) process.removeListener(signal, stop);
+    await shutdown(server);
+    done();
+  };
+  for (const signal of signals) process.on(signal, stop);
+}
+
 if (import.meta.main) {
   for (const serial of [false, true]) console.log(await experiment(serial));
   const file = process.argv[2] ?? join(homedir(), "ileri-js-B14.sqlite");
-  service(file).listen(8114, "127.0.0.1", () => {
+  const server = service(file);
+  server.listen(8114, "127.0.0.1", () => {
     console.log("http://127.0.0.1:8114/", file);
+    closeOnSignal(server);
   });
 }

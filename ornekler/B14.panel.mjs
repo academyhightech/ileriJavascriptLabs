@@ -54,6 +54,7 @@ document.querySelector("form").onsubmit = async event => {
     });
     if (response.status === 201) status.textContent = "Rezervasyon kaydedildi.";
     else if (response.status === 409) status.textContent = "Yeterli yer yok.";
+    else if (response.status === 503) status.textContent = "Veritabanı meşgul. Bir saniye bekleyin.";
     else if (response.status === 400) status.textContent = "Salon ve sayıyı kontrol edin.";
     else throw new Error();
   } catch {

@@ -120,7 +120,7 @@ test("Yanıt yarışı", async t => {
 
   await t.test("Klavye, metin ve yeniden bağlama", async () => {
     await page.goto(url);
-    const text = "<b>7</b>" + "x".repeat(300);
+    const text = '<b>7</b><img src=x onerror="window.__xss=1">' + "x".repeat(260);
     await input.fill(text);
     await input.press("Tab");
     assert.equal(await panel.getByRole("button", { name: "Tara", exact: true })
@@ -128,7 +128,8 @@ test("Yanıt yarışı", async t => {
     await page.keyboard.press("Enter");
     await completed(1);
     await panel.getByText("Son gönderilen: " + text, { exact: true }).waitFor();
-    assert.equal(await panel.locator("b").count(), 0);
+    assert.equal(await panel.locator("b, img, script").count(), 0);
+    assert.equal(await page.evaluate(() => window.__xss), undefined);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
     await panel.getByRole("button", { name: "Paneli kaldır" }).press("Enter");
     await input.waitFor({ state: "detached" });

@@ -18,7 +18,21 @@ export async function pool(items, read, signal) {
   return results;
 }
 
-export class ServiceError extends Error {}
+export class ServiceError extends Error {
+  constructor(message = "HTTP 503", retryAfterMs = null) {
+    super(message);
+    this.retryAfterMs = retryAfterMs;
+  }
+}
+
+export function parseRetryAfter(value, now = Date.now) {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (/^\d+$/.test(trimmed)) return Number(trimmed) * 1000;
+  const timestamp = Date.parse(trimmed);
+  if (Number.isNaN(timestamp)) return null;
+  return Math.max(0, timestamp - now());
+}
 
 export async function retry(get, signal, delay = 100) {
   signal.throwIfAborted();
@@ -43,9 +57,56 @@ export async function retry(get, signal, delay = 100) {
   }
 }
 
+export async function retryWithBudget(get, {
+  signal,
+  maxAttempts = 4,
+  baseDelay = 50,
+  maxDelay = 400,
+  budgetMs = 500,
+  idempotent = true,
+  random = Math.random,
+  now = Date.now,
+  wait = pause
+} = {}) {
+  signal?.throwIfAborted();
+  const deadline = now() + budgetMs;
+  const budget = AbortSignal.timeout(budgetMs);
+  const limit = signal ? AbortSignal.any([signal, budget]) : budget;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const result = await get(limit);
+      limit.throwIfAborted();
+      return result;
+    } catch (error) {
+      limit.throwIfAborted();
+      if (!idempotent || !(error instanceof ServiceError) || attempt >= maxAttempts) {
+        throw error;
+      }
+      const exp = Math.min(maxDelay, baseDelay * (2 ** (attempt - 1)));
+      const jittered = Math.round(exp * (0.5 + 0.5 * random()));
+      const delay = error.retryAfterMs === null
+        ? jittered
+        : Math.max(jittered, error.retryAfterMs);
+      const remaining = deadline - now();
+      if (delay >= remaining) throw error;
+      try {
+        await wait(delay, undefined, { signal: limit });
+      } catch (cause) {
+        limit.throwIfAborted();
+        throw cause;
+      }
+      limit.throwIfAborted();
+      if (now() >= deadline) throw error;
+    }
+  }
+}
+
 export async function report(url, signal) {
   const response = await fetch(url, { signal });
-  if (response.status === 503) throw new ServiceError("HTTP 503");
+  if (response.status === 503) {
+    const retryAfterMs = parseRetryAfter(response.headers.get("Retry-After"));
+    throw new ServiceError("HTTP 503", retryAfterMs);
+  }
   if (!response.ok) throw new Error("HTTP " + response.status);
   return response.json();
 }

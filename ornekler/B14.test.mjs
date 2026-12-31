@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { request } from "node:http";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { experiment, roomQueue, service, store } from "./B14.mjs";
+import { closeOnSignal, experiment, roomQueue, service, store } from "./B14.mjs";
 
 async function start(t, file, hooks) {
   const server = service(file, hooks);
@@ -15,6 +16,7 @@ async function start(t, file, hooks) {
   t.after(stop);
   return {
     base,
+    server,
     stop,
     list: async () => (await (await fetch(base + "/rooms")).json()),
     post: (body = '{"room":"A","count":4}', type = "application/json") =>
@@ -119,13 +121,100 @@ test("Geçersiz gövdeler doluluğu değiştirmez", async t => {
   assert.equal((await api.post('{"room":"A","count":1}'.padEnd(1024))).status, 201);
 });
 
-test("Sunucu iç hatayı saklar, sonraki talep çalışır", async t => {
+test("500 yanıtı tek günlük kaydıyla eşleşir, sonraki talep çalışır", async t => {
+  const cause = new Error("özel ayrıntı");
   let fail = true;
-  const api = await start(t, undefined, { beforeWrite() {
-    if (fail) { fail = false; throw new Error("özel ayrıntı"); }
-  } });
+  const beforeWrite = () => {
+    if (fail) { fail = false; throw cause; }
+  };
+  const onError = t.mock.fn();
+  const api = await start(t, undefined, { beforeWrite, onError });
   const reply = await api.post();
   assert.equal(reply.status, 500);
   assert.deepEqual(await reply.json(), {});
-  assert.equal((await api.post()).status, 201);
+  assert.equal(onError.mock.callCount(), 1);
+  const [error] = onError.mock.calls[0].arguments;
+  assert.equal(error.id, reply.headers.get("x-request-id"));
+  assert.equal(error.cause, cause);
+  const next = await api.post();
+  assert.equal(next.status, 201);
+  assert.notEqual(next.headers.get("x-request-id"), error.id);
+  assert.equal(onError.mock.callCount(), 1);
 });
+
+test("GET /reservations için 405 ve Allow: POST", async t => {
+  const api = await start(t);
+  const reply = await fetch(api.base + "/reservations");
+  assert.equal(reply.status, 405);
+  assert.equal(reply.headers.get("allow"), "POST");
+  assert.equal((await api.list())[0].used, 20);
+});
+
+for (const [name, begin] of [["yazıcı", "BEGIN IMMEDIATE"], ["okuyucu", "BEGIN"]]) {
+  test("Kilit (" + name + ") 503 verir, kilit kalkınca tek satış olur", async t => {
+    const dir = await mkdtemp(join(tmpdir(), "B14-"));
+    const file = join(dir, "rooms.sqlite");
+    const onError = t.mock.fn();
+    const api = await start(t, file, { onError });
+    const other = store(file);
+    try {
+      other.db.exec(begin);
+      other.list();
+      const busy = await api.post();
+      assert.equal(busy.status, 503);
+      assert.equal(busy.headers.get("retry-after"), "1");
+      other.db.exec("ROLLBACK");
+      assert.equal(other.list()[0].used, 20);
+      assert.equal((await api.post()).status, 201);
+      assert.equal(other.list()[0].used, 24);
+      assert.equal(onError.mock.callCount(), 0);
+    } finally {
+      other.close();
+      await api.stop();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+}
+
+test("Yarım kalan gövde sunucu hatası sayılmaz", { timeout: 5000 }, async t => {
+  const onError = t.mock.fn();
+  const api = await start(t, undefined, { onError });
+  const arrived = once(api.server, "request");
+  const client = request(api.base + "/reservations", {
+    method: "POST", headers: { "Content-Type": "application/json", "Content-Length": 40 }
+  });
+  client.on("error", () => {});
+  client.write("{");
+  const [req] = await arrived;
+  const closed = new Promise(resolve => req.once("close", resolve));
+  client.destroy();
+  await closed;
+  assert.equal((await api.post()).status, 201);
+  assert.equal(onError.mock.callCount(), 0);
+});
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  test(signal + " etkin satışın yanıtını bekler", { timeout: 8000 }, async t => {
+    const written = Promise.withResolvers();
+    const release = Promise.withResolvers();
+    const closed = Promise.withResolvers();
+    const api = await start(t, undefined, { afterWrite() {
+      written.resolve();
+      return release.promise;
+    } });
+    closeOnSignal(api.server, closed.resolve);
+    const sale = fetch(api.base + "/reservations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Connection: "close" },
+      body: '{"room":"A","count":4}'
+    });
+    await written.promise;
+    // İşleyiciyi sınar. İşletim sistemi sinyali gönderilmez.
+    process.emit(signal);
+    assert.equal(process.listenerCount(signal), 0);
+    await assert.rejects(fetch(api.base + "/rooms"));
+    release.resolve();
+    assert.equal((await sale).status, 201);
+    await closed.promise;
+  });
+}

@@ -1,5 +1,7 @@
 # İleri JavaScript · Uygulamalar
 
+**v0.3.0 geliştirme sürümü** · [Hazırlık testi](ornekler/B01.hazirlik.test.mjs) · [Akış hatası ve iptal](ornekler/B04.pipeline.test.mjs) · [Erken ret](ornekler/B06.erken.test.mjs)
+
 Prof. Dr. Ismail KIRBAS · [academy/hightech](http://www.academyhightech.com) · info@academyhightech.com
 
 Bu depoda kitabın 14 bölümünün deneyleri ve örnek çözümleri bulunur. Komutları depo kökünde Node.js 24.12 veya daha yeni bir 24.x sürümüyle çalıştırın.
@@ -30,6 +32,9 @@ npm --prefix ornekler run types
 | 09 | [B09.mjs](ornekler/B09.mjs) |
 | 10 | [B10.ts](ornekler/B10.ts) |
 | 11 | [B11.ts](ornekler/B11.ts) |
+| 12 | [B12.mjs](ornekler/B12.mjs) |
+| 13 | [B13.mjs](ornekler/B13.mjs) |
+| 14 | [B14.mjs](ornekler/B14.mjs) |
 
 [Komut sırası](ornekler/B08.sira.mjs) için `node ornekler/B08.sira.mjs`, [yedi test](ornekler/B08.desen.test.mjs) için `node --test ornekler/B08.desen.test.mjs` çalıştırın. B08.a.mjs ve B08.b.mjs kasıtlı olarak ReferenceError üretir.
 

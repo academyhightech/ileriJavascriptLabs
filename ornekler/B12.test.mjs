@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { setTimeout as pause } from "node:timers/promises";
-import { pool, retry, report, ServiceError, racePanel } from "./B12.mjs";
+import { pool, retry, retryWithBudget, report, ServiceError, racePanel, parseRetryAfter } from "./B12.mjs";
 
 test("Beş salon, en fazla iki etkin iş ve girdi sırası", async () => {
   const rooms = [..."ABCDE"];
@@ -138,4 +140,178 @@ test("Yedi iptal edilir, geç gelen yanıt beşi değiştirmez", async () => {
   gate.resolve(7);
   await old;
   assert.deepEqual(shown, [5]);
+});
+
+test("Artan ve rastgele dağıtılmış bekleme süre bütçesini aşmaz", async () => {
+  const waits = [];
+  let clock = 0;
+  let attempts = 0;
+  const randomValues = [0, 1, 0.5];
+  let rIndex = 0;
+  const result = await retryWithBudget(() => {
+    attempts++;
+    if (attempts < 4) throw new ServiceError("HTTP 503");
+    return "ok";
+  }, {
+    maxAttempts: 4,
+    baseDelay: 40,
+    maxDelay: 300,
+    budgetMs: 300,
+    random: () => randomValues[rIndex++],
+    now: () => clock,
+    wait: async ms => { waits.push(ms); clock += ms; }
+  });
+  assert.equal(result, "ok");
+  assert.deepEqual(waits, [20, 80, 120]);
+  assert.ok(waits[0] < waits[1] && waits[1] < waits[2]);
+  assert.ok(clock <= 300);
+});
+
+test("Süre bütçesi dolunca bir sonraki bekleme başlamaz", async () => {
+  const waits = [];
+  let clock = 0;
+  await assert.rejects(retryWithBudget(() => {
+    clock += 40;
+    throw new ServiceError("HTTP 503");
+  }, {
+    maxAttempts: 5,
+    baseDelay: 50,
+    budgetMs: 150,
+    random: () => 1,
+    now: () => clock,
+    wait: async ms => { waits.push(ms); clock += ms; }
+  }), ServiceError);
+  assert.deepEqual(waits, [50]);
+  assert.ok(clock <= 150);
+});
+
+test("Kalan süreye eşit bekleme başlamadan hata iletilir", async () => {
+  const waits = [];
+  let clock = 0;
+  const failure = new ServiceError("HTTP 503");
+  await assert.rejects(retryWithBudget(() => { throw failure; }, {
+    baseDelay: 100,
+    budgetMs: 100,
+    random: () => 1,
+    now: () => clock,
+    wait: async ms => { waits.push(ms); clock += ms; }
+  }), error => error === failure);
+  assert.deepEqual(waits, []);
+});
+
+test("Yavaş okuma süre bütçesi dolunca kesilir", async () => {
+  for (const slowAttempt of [1, 2]) {
+    let calls = 0;
+    let slowSignal;
+    const began = performance.now();
+    await assert.rejects(retryWithBudget(signal => {
+      if (++calls < slowAttempt) throw new ServiceError();
+      slowSignal = signal;
+      return pause(5000, "geç", { signal });
+    }, { baseDelay: 1, budgetMs: 100 }), { name: "TimeoutError" });
+    assert.equal(calls, slowAttempt);
+    assert.equal(slowSignal.aborted, true);
+    assert.ok(performance.now() - began < 2500);
+  }
+});
+
+test("Sinyali dinlemeyen okumanın geç sonucu kabul edilmez", async () => {
+  let calls = 0;
+  await assert.rejects(retryWithBudget(async () => {
+    calls++;
+    await pause(100);
+    return "geç";
+  }, { budgetMs: 20 }), { name: "TimeoutError" });
+  assert.equal(calls, 1);
+});
+
+test("Kullanıcı iptali bütçeli okumayı kendi nedeniyle keser", async () => {
+  const controller = new AbortController();
+  const started = Promise.withResolvers();
+  let calls = 0;
+  const result = retryWithBudget(signal => {
+    calls++;
+    started.resolve();
+    return pause(5000, undefined, { signal });
+  }, { signal: controller.signal, budgetMs: 4000 });
+  await started.promise;
+  controller.abort();
+  await assert.rejects(result, { name: "AbortError" });
+  assert.equal(calls, 1);
+});
+
+test("Retry-After başlığı okunur ve süre bütçesi içinde uygulanır", async t => {
+  const waits = [];
+  let clock = 0;
+  let calls = 0;
+  const stub = t.mock.method(globalThis, "fetch", async () => {
+    calls++;
+    if (calls === 1) return new Response(null, { status: 503, headers: { "Retry-After": "1" } });
+    return Response.json({ ok: true });
+  });
+  try {
+    const data = await retryWithBudget(s => report("/report", s), {
+      baseDelay: 50,
+      budgetMs: 1200,
+      random: () => 0,
+      now: () => clock,
+      wait: async ms => { waits.push(ms); clock += ms; }
+    });
+    assert.deepEqual(data, { ok: true });
+    assert.deepEqual(waits, [1000]);
+  } finally {
+    stub.mock.restore();
+  }
+  assert.equal(parseRetryAfter("2"), 2000);
+  assert.equal(parseRetryAfter("Sat, 01 Jan 2027 00:00:05 GMT", () => Date.parse("Sat, 01 Jan 2027 00:00:00 GMT")), 5000);
+  assert.equal(parseRetryAfter("geçersiz"), null);
+});
+
+test("Tekrarlanabilir olmayan işlem 503 alsa da yinelenmez", async () => {
+  let calls = 0;
+  const waits = [];
+  await assert.rejects(retryWithBudget(() => {
+    calls++;
+    throw new ServiceError("HTTP 503");
+  }, {
+    idempotent: false,
+    wait: async ms => { waits.push(ms); }
+  }), ServiceError);
+  assert.equal(calls, 1);
+  assert.deepEqual(waits, []);
+});
+
+test("Erken ret ayrı süreçlerde çıkış kodunu ve iptali doğrular", () => {
+  const script = fileURLToPath(new URL("./B12.erken.mjs", import.meta.url));
+  const run = mode => spawnSync(
+    process.execPath,
+    ["--unhandled-rejections=throw", script, mode],
+    { encoding: "utf8" }
+  );
+
+  const sequential = run("sirali");
+  assert.equal(sequential.status, 1);
+  assert.match(sequential.stderr, /Erken ret/);
+
+  const combined = run("all");
+  assert.equal(combined.status, 0, combined.stderr);
+  assert.equal(combined.stdout.trim(), "yakalandı: Erken ret | slow bitti");
+
+  const aborted = run("iptal");
+  assert.equal(aborted.status, 0, aborted.stderr);
+  assert.equal(aborted.stdout.trim(), "yakalandı: Erken ret | slow iptal");
+});
+
+test("Kipsiz çalıştırma üç kipi hata iletisiyle özetler", () => {
+  const script = fileURLToPath(new URL("./B12.erken.mjs", import.meta.url));
+  const child = spawnSync(process.execPath, [script], {
+    encoding: "utf8",
+    env: { ...process.env, FORCE_COLOR: "0" }
+  });
+  assert.equal(child.status, 0, child.stderr);
+  assert.deepEqual(child.stdout.trim().split("\n"), [
+    "sirali -> çıkış: 1 | Error: Erken ret",
+    "all -> çıkış: 0 | yakalandı: Erken ret | slow bitti",
+    "iptal -> çıkış: 0 | yakalandı: Erken ret | slow iptal"
+  ]);
 });

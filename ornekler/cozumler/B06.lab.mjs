@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRoom } from "../B03.mjs";
 import { notify } from "../B06.mjs";
+import { waitForBoth } from "../B06.bekle.mjs";
 
 test("1. İkinci talebin üç farklı zamanı", async () => {
   for (const [when, current, later] of [
@@ -92,4 +93,35 @@ test("Sınavda ikinci seçim bekleme noktasından sonra yapılır", async () => 
   state.choice = "B";
   await done;
   assert.deepEqual(log, [["ilk", "A"], ["güncel", "A"], ["son", "B"]]);
+});
+
+function startUpload(gate, log, signal) {
+  return gate.promise.then(() => {
+    signal?.throwIfAborted();
+    log.push("yüklendi");
+  });
+}
+
+test("Süre dolsa da iptal edilmeyen yükleme günlüğe yazılır", async () => {
+  const gate = Promise.withResolvers();
+  const log = [];
+  const task = startUpload(gate, log);
+  await assert.rejects(waitForBoth(Promise.resolve("hazır"), task, 1), /Süre doldu/);
+  assert.deepEqual(log, []);
+  gate.resolve();
+  await task;
+  assert.deepEqual(log, ["yüklendi"]);
+});
+
+test("İptal edilen yükleme AbortError ile reddedilir ve günlük boş kalır", async () => {
+  const gate = Promise.withResolvers();
+  const controller = new AbortController();
+  const log = [];
+  const task = startUpload(gate, log, controller.signal);
+  await assert.rejects(waitForBoth(Promise.resolve("hazır"), task, 1), /Süre doldu/);
+  assert.deepEqual(log, []);
+  controller.abort();
+  gate.resolve();
+  await assert.rejects(task, error => error.name === "AbortError");
+  assert.deepEqual(log, []);
 });
