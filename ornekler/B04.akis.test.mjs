@@ -25,7 +25,7 @@ test("Bulunmayan salon için kaynak tükenir", async () => {
   });
 });
 
-test("Asenkron üreteç ikinci parça istenmeden kapanır", async () => {
+test("Eşzamansız üreteç ikinci parça istenmeden kapanır", async () => {
   const log = { bytes: 0, rows: 0, closed: 0 };
   let closed = 0;
   async function* parts() {

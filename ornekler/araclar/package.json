@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --strictPort",
+    "lint": "eslint main.js hesap.js",
+    "format": "prettier --check main.js hesap.js index.html",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --strictPort"
+  },
+  "devDependencies": {
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "vite": "8.4.6"
+  }
+}

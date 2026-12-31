@@ -58,3 +58,41 @@ Arayüzleri karşılaştırmak için `npm --prefix ornekler start` komutunu çal
 [Gişe](ornekler/B14.mjs) için `node ornekler/B14.mjs` komutunu çalıştırıp http://127.0.0.1:8114/ adresini açın. Kullanıcı dizininizdeki `ileri-js-B14.sqlite` doluluğu saklar. Yeni deney için kullanılmamış bir dosya adı verin. Örneğin `node ornekler/B14.mjs ikinci.sqlite` komutunu kullanın. Ctrl+C ile durdurun.
 
 `node --test ornekler/B14.test.mjs ornekler/cozumler/B14.lab.mjs` ile çifte satış ve atölye deneylerini sınayın. Kurulumdan sonra Google Chrome ile `node --test ornekler/B14.browser.mjs` komutunu çalıştırın.
+
+## Ek A · Gişe ekranını paketleme
+
+[Gişe ekranı](ornekler/araclar/main.js) ayrı bir npm projesidir. Kitabın diğer deneylerinde bu kurulum gerekmez.
+
+```sh
+npm --prefix ornekler/araclar ci
+npm --prefix ornekler/araclar run dev
+```
+
+Yerel adreste kalan koltuk sayısını kontrol edin. 24 koltuktan 20’si doluysa 4 görmelisiniz. Ctrl+C ile durdurun.
+
+```sh
+npm --prefix ornekler/araclar run lint
+npm --prefix ornekler/araclar run format
+npm --prefix ornekler/araclar run build
+npm --prefix ornekler/araclar run preview
+```
+
+Biçim denetimi dosyaları değiştirmez. Önizleme son derlemeyi sunar. Kaynağı değiştirdiğinizde önizlemeyi durdurup son iki komutu tekrarlayın.
+
+## Ek B · İki gişeden kabul deneyi
+
+`node --test ornekler/EkB.kabul.mjs` komutunu depo kökünde çalıştırın. [Kabul testi](ornekler/EkB.kabul.mjs) geçici bir SQLite dosyası ve iki ayrı [gişe süreci](ornekler/EkB.gise.mjs) açar. Bir 201 ve bir 409 beklenir. Yeni süreç A’da 24 kişi okur. Elle sunucu açmanız gerekmez. B salonunu önerme özelliği öğrenciye bırakılmıştır.
+
+## Ek C · Aynı hesap üç ortamda
+
+Depo kökünde `node ornekler/EkC.ortam.mjs` ve `node ornekler/EkC.koltuk.ts` komutlarını çalıştırın. [Ortam deneyi](ornekler/EkC.ortam.mjs) kalan yer sayısını, [TypeScript örneği](ornekler/EkC.koltuk.ts) aynı hesabın sonucunu gösterir.
+
+`npm --prefix ornekler ci` kurulumundan sonra Chrome ile `node --test ornekler/EkC.kabul.mjs` komutunu çalıştırın. [İki test](ornekler/EkC.kabul.mjs) Node.js, sayfa ve işçi sonuçlarını karşılaştırır, ardından aynı dosyayı iki bildirim kümesiyle denetler. ES2022 bildirimleriyle TS2550 beklenir. ES2024 bildirimleriyle tanı beklenmez.
+
+## Ek D · Gişeler neyi paylaşıyor?
+
+[Kapanım ve yüzeysel kopya](ornekler/EkD.terimler.mjs) deneylerini Node.js 24 ile çalıştırın.
+
+```sh
+node --test ornekler/EkD.terimler.mjs
+```
