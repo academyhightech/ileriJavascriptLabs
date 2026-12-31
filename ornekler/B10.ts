@@ -1,8 +1,12 @@
 export type Report = { scanned: number; suitable: number };
 
+function hasFields(value: unknown): value is Record<keyof Report, unknown> {
+  return typeof value === "object" && value !== null &&
+    Object.hasOwn(value, "scanned") && Object.hasOwn(value, "suitable");
+}
+
 export function readReport(value: unknown): Report {
-  if (typeof value !== "object" || value === null ||
-      !("scanned" in value) || !("suitable" in value)) {
+  if (!hasFields(value)) {
     throw new TypeError("Rapor alanları eksik");
   }
   const { scanned, suitable } = value;

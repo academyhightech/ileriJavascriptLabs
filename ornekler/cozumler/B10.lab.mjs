@@ -41,3 +41,10 @@ test("Eksik, kesirli, negatif ve sonlu olmayan değerler reddedilir", () => {
     assert.throws(() => readAnswers({ correct: 0, wrong: bad }), RangeError);
   }
 });
+
+test("İki sınav alanı da kayda ait olmalı", () => {
+  for (const row of [{ correct: 8 }, { wrong: 2 }]) {
+    const value = Object.assign(Object.create({ correct: 8, wrong: 2 }), row);
+    assert.throws(() => readAnswers(value), TypeError);
+  }
+});

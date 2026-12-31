@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akıllı Salon · Gişe</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#163650;font:1rem/1.5 system-ui}
+main{max-width:46rem;margin:auto;padding:1.25rem}h1{letter-spacing:-.04em;margin:0 0 1rem}
+section,form{background:white;padding:1rem;margin:1rem 0;border-radius:.7rem;border:1px solid #cadbe4}
+h2{font-size:1.15rem;margin:0 0 .75rem}small{letter-spacing:.15em;font-weight:bold;color:#08665d}
+input,select,button{font:inherit;padding:.6rem;border:1px solid #8298a8;border-radius:.4rem}
+input,select{display:block;width:100%;margin:.25rem 0 .8rem}button{cursor:pointer;color:white;background:#135672;margin:0 .25rem .4rem 0}
+button:disabled{opacity:.55;cursor:default}output{display:block;margin-top:.4rem;font-weight:600}
+ul{padding:0;list-style:none}li{padding:.5rem 0;border-bottom:1px solid #dfe8ed}
+progress{width:100%;accent-color:#08796c}:focus-visible{outline:3px solid #ba4d00;outline-offset:2px}
+</style>
+<main>
+<small>AKILLI SALON / GİŞE</small>
+<h1>Salon rezervasyonu</h1>
+<section>
+<h2>Doluluk</h2>
+<label>En az boş koltuk<input id="minimum" type="number" min="0" value="0"></label>
+<ul id="rooms" aria-live="polite"></ul>
+<button id="reload">Yenile</button>
+</section>
+<form>
+<h2>Yeni rezervasyon</h2>
+<label>Salon<select id="room"><option>A</option><option>B</option></select></label>
+<label>Koltuk sayısı<input id="count" type="number" min="1" max="32" required value="4"></label>
+<button id="submit">Ayır</button>
+<button id="cancel" type="button" disabled>Beklemeyi iptal et</button>
+<output id="status"></output>
+</form>
+<section>
+<h2>Rapor deneyi</h2>
+<button id="report">Bir milyon kaydı tara</button>
+<output id="summary"></output>
+</section>
+</main>
+<script type="module" src="/panel.js"></script>
+</html>

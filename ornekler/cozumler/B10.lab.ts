@@ -10,9 +10,13 @@ export function readForRequest(expected: number, value: unknown): Report {
 
 export type Answers = { correct: number; wrong: number };
 
+function hasAnswers(value: unknown): value is Record<keyof Answers, unknown> {
+  return typeof value === "object" && value !== null &&
+    Object.hasOwn(value, "correct") && Object.hasOwn(value, "wrong");
+}
+
 export function readAnswers(value: unknown): Answers {
-  if (typeof value !== "object" || value === null ||
-      !("correct" in value) || !("wrong" in value)) {
+  if (!hasAnswers(value)) {
     throw new TypeError("Yanıt alanları eksik");
   }
   const { correct, wrong } = value;

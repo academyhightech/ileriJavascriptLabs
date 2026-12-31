@@ -12,7 +12,7 @@ export async function createDemo(lab = false) {
     entryPoints: lab ? {
       react: "cozumler/B11.react.tsx", vue: "cozumler/B11.vue.ts",
       angular: "cozumler/B11.angular.ts"
-    } : { react: "B11.react.tsx", vue: "B11.vue.ts", angular: "B11.angular.ts" },
+    } : { race: "B11.yaris.tsx", react: "B11.react.tsx", vue: "B11.vue.ts", angular: "B11.angular.ts" },
     alias: { vue: "vue/dist/vue.esm-bundler.js" },
     define: {
       "process.env.NODE_ENV": '"production"',

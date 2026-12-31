@@ -3,6 +3,12 @@ import assert from "node:assert/strict";
 import { measure } from "./B07.mjs";
 import { byMode, report } from "./B08.mjs";
 
+test("Arşiv satırını vermekle satırı döndüren işlevi vermek farklıdır", async () => {
+  const row = { total: 7, hits: 3 };
+  await assert.rejects(report(7, row), TypeError);
+  assert.deepEqual(await report(7, () => row), { scanned: 7, suitable: undefined });
+});
+
 test("İki tasarım da gerçek hesapla aynı raporu verir", async () => {
   for (const [n, suitable] of [[1, 1], [5, 2], [7, 4]]) {
     const expected = { scanned: n, suitable };

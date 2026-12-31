@@ -14,6 +14,8 @@ form{display:grid;grid-template-columns:1fr auto;gap:.75rem;align-items:end}
 input,button{font:inherit;border:1px solid #6a817c;border-radius:.3rem;padding:.6rem .9rem;height:3rem}
 input{display:block;width:100%;margin-top:.4rem}button{background:#00685f;color:white;cursor:pointer}
 button:disabled{opacity:.6}output{grid-column:1/-1;padding-top:1rem;border-top:1px solid #d2dfda;min-height:5rem}
+#race{margin-top:2rem}#race p{overflow-wrap:anywhere}form{grid-template-columns:minmax(0,1fr) auto}
+button:focus-visible,input:focus-visible{outline:3px solid #914100;outline-offset:3px}
 </style>
 <main>
 <header>
@@ -24,7 +26,9 @@ button:disabled{opacity:.6}output{grid-column:1/-1;padding-top:1rem;border-top:1
 <section><h2>Vue</h2><div id="vue"></div></section>
 <section><h2>Angular</h2><report-panel id="angular"></report-panel></section>
 </article>
+<section id="race" aria-label="Yanıt yarışı"></section>
 </main>
+<script type="module" src="/race.js"></script>
 <script type="module" src="/react.js"></script>
 <script type="module" src="/vue.js"></script>
 <script type="module" src="/angular.js"></script>

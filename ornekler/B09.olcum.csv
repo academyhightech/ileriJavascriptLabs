@@ -1,0 +1,11 @@
+round,mode,count,total_ms,health_ms,busy
+1,main,80000000,181.23,179.69,false
+1,worker,80000000,250.98,3.84,true
+2,worker,80000000,229.04,17.15,true
+2,main,80000000,214.83,213.66,false
+3,main,80000000,175.34,174.72,false
+3,worker,80000000,267.19,9.90,true
+4,worker,80000000,221.94,2.01,true
+4,main,80000000,220.33,219.65,false
+5,main,80000000,172.51,171.73,false
+5,worker,80000000,259.39,5.67,true
