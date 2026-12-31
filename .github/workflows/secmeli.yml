@@ -1,0 +1,29 @@
+name: Seçmeli laboratuvarlar
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+      - run: npm --prefix ornekler ci --ignore-scripts --no-audit --no-fund
+      - run: npm --prefix ornekler run types
+      - run: node --test ornekler/U.test.mjs ornekler/B04.akis.test.mjs ornekler/B04.pipeline.test.mjs ornekler/B05.pano.test.mjs
+      - name: Labs paketini temiz kurulumda doğrula
+        if: github.event_name == 'workflow_dispatch' && github.repository == 'academyhightech/ileriJavascriptLabs'
+        run: python -X utf8 logs/production/secmeli.py --labs .
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && github.repository == 'academyhightech/ileriJavascriptLabs'
+        with:
+          name: secmeli-laboratuvarlar
+          path: |
+            exports/yayin/v0.5.0/*-ornekler.zip
+            exports/yayin/v0.5.0/SHA256SUMS.txt
+            logs/production/v0.5.0/temiz.txt
+          if-no-files-found: error
+          retention-days: 7

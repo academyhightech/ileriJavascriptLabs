@@ -1,6 +1,8 @@
 # İleri JavaScript · Uygulamalar
 
-**v0.4.0 geliştirme sürümü** · [Hazırlık testi](ornekler/B01.hazirlik.test.mjs) · [Akış hatası ve iptal](ornekler/B04.pipeline.test.mjs) · [Erken ret](ornekler/B06.erken.test.mjs)
+**v0.5.0 geliştirme çalışması** · [Beş uygulama ve yedi seçmeli laboratuvar](ornekler/SECMELI.md) · Kurulumdan sonra `node --test ornekler/U.test.mjs` ile 26 ek uygulama testini çalıştırın.
+
+**v0.4.0 temel örnekleri** · [Hazırlık testi](ornekler/B01.hazirlik.test.mjs) · [Akış hatası ve iptal](ornekler/B04.pipeline.test.mjs) · [Erken ret](ornekler/B06.erken.test.mjs)
 
 Prof. Dr. Ismail KIRBAS · [academy/hightech](http://www.academyhightech.com) · info@academyhightech.com
 
@@ -9,6 +11,7 @@ Bu depoda kitabın 14 bölümünün deneyleri ve örnek çözümleri bulunur. Ko
 ```sh
 npm --prefix ornekler ci
 node ornekler/B04.akis.mjs
+node --test ornekler/U.test.mjs
 node --test "ornekler/B*.test.mjs" "ornekler/cozumler/B*.lab.mjs"
 npm --prefix ornekler run types
 ```
