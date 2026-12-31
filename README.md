@@ -13,13 +13,17 @@ npm --prefix ornekler run types
 
 [Akış deneyinde](ornekler/B04.akis.mjs) C salonuna ulaşınca dört bayt alınmış, üç kayıt üretilmiş ve temizlik bir kez yapılmış olmalı. [Yedi test](ornekler/B04.akis.test.mjs) erken çıkışı, kaynak hatasını ve yazma sırasını denetler.
 
+[Pano ve posta](ornekler/B06.bekle.mjs) için `node --test ornekler/B06.bekle.test.mjs` komutunu çalıştırın. Üçüncü test zaman aşımından sonra teslimi gösterir.
+
+[Parçalı CSV](ornekler/B07.csv.mjs) için `node --test ornekler/B07.csv.test.mjs` çalıştırın. Chrome ve bağımlılıklar kurulduktan sonra `node --test ornekler/B07.aktar.browser.mjs` ile kopyalamayı ve aktarımı karşılaştırın.
+
 | Bölüm | Başlangıç dosyası |
 |---|---|
 | 01 | [B01.mjs](ornekler/B01.mjs) |
 | 02 | [B02.mjs](ornekler/B02.mjs) |
 | 03 | [B03.mjs](ornekler/B03.mjs) |
 | 04 | [B04.mjs](ornekler/B04.mjs) |
-| 05 | [B05.mjs](ornekler/B05.mjs) |
+| 05 | [Gözlemci](ornekler/B05.mjs) · [Doluluk panosu](ornekler/B05.pano.mjs) · [Dokuz test](ornekler/B05.pano.test.mjs) · [Anons sırası](ornekler/B05.sira.mjs) |
 | 06 | [B06.mjs](ornekler/B06.mjs) |
 | 07 | [B07.mjs](ornekler/B07.mjs) |
 | 08 | [B08.mjs](ornekler/B08.mjs) |
