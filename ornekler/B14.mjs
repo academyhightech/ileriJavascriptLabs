@@ -45,27 +45,32 @@ export function store(file, wait = 250) {
     throw new RangeError("Kilit bekleme süresi 0 ile 2147483647 arasında tam sayı olmalı");
   }
   const db = new DatabaseSync(file, { timeout: 2000 });
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS rooms (
-      id TEXT PRIMARY KEY, capacity INTEGER NOT NULL,
-      used INTEGER NOT NULL CHECK (used BETWEEN 0 AND capacity)
-    ) STRICT;
-    INSERT OR IGNORE INTO rooms VALUES ('A',24,20), ('B',32,12);
-    PRAGMA busy_timeout = ${wait};
-  `);
-  const list = db.prepare("SELECT * FROM rooms ORDER BY id");
-  const update = db.prepare(`
-    UPDATE rooms SET used = used + ?
-    WHERE id = ? AND used + ? <= capacity
-    RETURNING id, used, capacity
-  `);
-  return {
-    db,
-    list: () => list.all(),
-    // all() komutu sonuna kadar yürütür, kilit hatası gizli kalmaz.
-    reserve: (room, count) => update.all(count, room, count)[0],
-    close: () => db.close()
-  };
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS rooms (
+        id TEXT PRIMARY KEY, capacity INTEGER NOT NULL,
+        used INTEGER NOT NULL CHECK (used BETWEEN 0 AND capacity)
+      ) STRICT;
+      INSERT OR IGNORE INTO rooms VALUES ('A',24,20), ('B',32,12);
+      PRAGMA busy_timeout = ${wait};
+    `);
+    const list = db.prepare("SELECT * FROM rooms ORDER BY id");
+    const update = db.prepare(`
+      UPDATE rooms SET used = used + ?
+      WHERE id = ? AND used + ? <= capacity
+      RETURNING id, used, capacity
+    `);
+    return {
+      db,
+      list: () => list.all(),
+      // all() komutu sonuna kadar yürütür, kilit hatası gizli kalmaz.
+      reserve: (room, count) => update.all(count, room, count)[0],
+      close: () => db.close()
+    };
+  } catch (error) {
+    db.close();
+    throw error;
+  }
 }
 
 export class ReservationError extends Error {

@@ -40,6 +40,8 @@ npm --prefix ornekler run types
 
 [İzleme hizmetini](ornekler/B09.iz.mjs) `node ornekler/B09.iz.mjs` ile açın. 8091 numaralı bağlantı noktasında `/report?n=7` kasıtlı olarak 500 verir. Ctrl+C ile kapatın. [Altı testi](ornekler/B09.iz.test.mjs) `node --test ornekler/B09.iz.test.mjs` ile çalıştırın. [Ölçüm](ornekler/B09.olcum.mjs) için `node ornekler/B09.olcum.mjs` kullanın. [Örnek CSV](ornekler/B09.olcum.csv) bu makinenin beş turunu gösterir.
 
+[Hazır işçiye veri gönderme](ornekler/B09.aktar.mjs) deneyini `node ornekler/B09.aktar.mjs` ile çalıştırın. [Örnek ölçümler](ornekler/B09.aktar.json) kurulum süresini ve 40 gidiş dönüşü ayrı gösterir. Sonuç ve tampon durumunu `node --test ornekler/B09.aktar.test.mjs` ile sınayın.
+
 Önce kendi çözümünüzü deneyin. [Örnek çözümleri](ornekler/cozumler) ayrı bir klasörde bulabilirsiniz. B10.hata.ts dosyaları, tür hatalarını göstermek için hazırlanmıştır.
 
 Google Chrome kuruluysa aşağıdaki komut tarayıcı testlerini çalıştırır.
@@ -50,17 +52,25 @@ node --test "ornekler/*.browser.mjs" "ornekler/cozumler/*.browser.mjs"
 
 [Sonuç türünü](ornekler/B10.sonuc.ts) ve [eksik dalı](ornekler/B10.eksik.ts) inceleyin. `node --test ornekler/B10.sonuc.test.mjs` sekiz test çalıştırır. Üç kasıtlı hata dosyasında derleyicinin çıkış kodu ve tanı iletisi denetlenir.
 
+[Aşamalı geçiş](ornekler/B10.gecis.mjs) için `npm --prefix ornekler run types:js` komutunu önce tek başına, sonra sonuna ` -- --checkJs` ekleyerek çalıştırın. İkinci koşuda [kasıtlı hatada](ornekler/B10.gecis.hata.mjs) TS2322 beklenir. Üç testi `node --test ornekler/B10.gecis.test.mjs` ile çalıştırın.
+
 Arayüzleri karşılaştırmak için `npm --prefix ornekler start` komutunu çalıştırın ve [yerel uygulamayı](http://127.0.0.1:8111/) açın. Sunucuyu Ctrl+C ile durdurun.
+
+[Panel deneyi](ornekler/B11.panel.browser.mjs) için `node --test ornekler/B11.panel.browser.mjs` çalıştırın. Bir panel beklerken diğer ikisini kullanın ve aynı görevdeki iki gönderimin kaç istek başlattığını karşılaştırın.
 
 [Yanıt yarışı](ornekler/B11.yaris.tsx) aynı sayfanın altındadır. `node --test ornekler/B11.yaris.browser.mjs` ile [ters sırada dönen yanıtları](ornekler/B11.yaris.browser.mjs), ikinci gönderimi, klavyeyi ve yeniden açılan paneli sınayın.
 
 [Beş salon deneyini](ornekler/B12.mjs) `node ornekler/B12.mjs` ile çalıştırın. İptal ve tekrar için `node --test ornekler/B12.test.mjs ornekler/cozumler/B12.lab.mjs` komutunu kullanın.
+
+[DevTools deneyi](ornekler/B13.teshis.mjs) için `node ornekler/B13.teshis.mjs sizinti` ve `node ornekler/B13.teshis.mjs temiz` komutlarını ayrı ayrı çalıştırın. Yazdırılan dosyaları Chrome DevTools → Memory → Load profile ile açın. Summary görünümünde `SalonKaydi` örneklerini sayın. Görüntüler hassas veri içerebilir. Yerel tutun ve inceleme bitince silin. [Otomatik denetim](ornekler/B13.teshis.test.mjs) için `node --test ornekler/B13.teshis.test.mjs` çalıştırın.
 
 [Dinleyici deneyi](ornekler/B13.mjs) için `node ornekler/B13.mjs` komutunu çalıştırın. İki paneli ve ortak kaydı `node --test ornekler/B13.test.mjs ornekler/cozumler/B13.lab.mjs` ile sınayın.
 
 ## Son dört koltuk
 
 [Gişe](ornekler/B14.mjs) için `node ornekler/B14.mjs` komutunu çalıştırıp http://127.0.0.1:8114/ adresini açın. Kullanıcı dizininizdeki `ileri-js-B14.sqlite` doluluğu saklar. Yeni deney için kullanılmamış bir dosya adı verin. Örneğin `node ornekler/B14.mjs ikinci.sqlite` komutunu kullanın. Ctrl+C ile durdurun.
+
+[İşlem yalıtımı deneyinde](ornekler/B14.yalitim.mjs) DELETE ve WAL modlarını karşılaştırmak için `node ornekler/B14.yalitim.mjs`, sonuçları sınamak için `node --test ornekler/B14.yalitim.test.mjs` komutunu çalıştırın.
 
 `node --test ornekler/B14.test.mjs ornekler/cozumler/B14.lab.mjs` ile çifte satış ve atölye deneylerini sınayın. Kurulumdan sonra Google Chrome ile `node --test ornekler/B14.browser.mjs` komutunu çalıştırın.
 

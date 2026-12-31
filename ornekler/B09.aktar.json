@@ -1,0 +1,394 @@
+{
+  "environment": {
+    "node": "v24.19.0",
+    "os": "win32",
+    "release": "10.0.26300",
+    "cpu": "AMD Ryzen 9 7900X 12-Core Processor            ",
+    "ramBytes": 136521076736
+  },
+  "startupMs": 24.532700000000002,
+  "medians": [
+    {
+      "size": 1024,
+      "transfer": false,
+      "ms": 0.03879999999999839
+    },
+    {
+      "size": 1024,
+      "transfer": true,
+      "ms": 0.032349999999997436
+    },
+    {
+      "size": 8388608,
+      "transfer": false,
+      "ms": 2.654299999999999
+    },
+    {
+      "size": 8388608,
+      "transfer": true,
+      "ms": 0.1200499999999991
+    }
+  ],
+  "rows": [
+    {
+      "round": 1,
+      "size": 1024,
+      "transfer": false,
+      "ms": 0.060899999999996624,
+      "remaining": 1024,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 1,
+      "size": 1024,
+      "transfer": true,
+      "ms": 0.06969999999999743,
+      "remaining": 0,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 2,
+      "size": 1024,
+      "transfer": true,
+      "ms": 0.08399999999999608,
+      "remaining": 0,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 2,
+      "size": 1024,
+      "transfer": false,
+      "ms": 0.0771000000000015,
+      "remaining": 1024,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 3,
+      "size": 1024,
+      "transfer": false,
+      "ms": 0.0764999999999958,
+      "remaining": 1024,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 3,
+      "size": 1024,
+      "transfer": true,
+      "ms": 0.08070000000000022,
+      "remaining": 0,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 4,
+      "size": 1024,
+      "transfer": true,
+      "ms": 0.05639999999999645,
+      "remaining": 0,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 4,
+      "size": 1024,
+      "transfer": false,
+      "ms": 0.045999999999999375,
+      "remaining": 1024,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 5,
+      "size": 1024,
+      "transfer": false,
+      "ms": 0.08149999999999835,
+      "remaining": 1024,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 5,
+      "size": 1024,
+      "transfer": true,
+      "ms": 0.03979999999999961,
+      "remaining": 0,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 6,
+      "size": 1024,
+      "transfer": true,
+      "ms": 0.02489999999999526,
+      "remaining": 0,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 6,
+      "size": 1024,
+      "transfer": false,
+      "ms": 0.02690000000000481,
+      "remaining": 1024,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 7,
+      "size": 1024,
+      "transfer": false,
+      "ms": 0.03159999999999741,
+      "remaining": 1024,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 7,
+      "size": 1024,
+      "transfer": true,
+      "ms": 0.021599999999999397,
+      "remaining": 0,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 8,
+      "size": 1024,
+      "transfer": true,
+      "ms": 0.018000000000000682,
+      "remaining": 0,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 8,
+      "size": 1024,
+      "transfer": false,
+      "ms": 0.01740000000000208,
+      "remaining": 1024,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 9,
+      "size": 1024,
+      "transfer": false,
+      "ms": 0.018200000000000216,
+      "remaining": 1024,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 9,
+      "size": 1024,
+      "transfer": true,
+      "ms": 0.017499999999998295,
+      "remaining": 0,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 10,
+      "size": 1024,
+      "transfer": true,
+      "ms": 0.016799999999996373,
+      "remaining": 0,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 10,
+      "size": 1024,
+      "transfer": false,
+      "ms": 0.016100000000001558,
+      "remaining": 1024,
+      "received": 1024,
+      "sum": 10
+    },
+    {
+      "round": 1,
+      "size": 8388608,
+      "transfer": false,
+      "ms": 2.621700000000004,
+      "remaining": 8388608,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 1,
+      "size": 8388608,
+      "transfer": true,
+      "ms": 0.08109999999999928,
+      "remaining": 0,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 2,
+      "size": 8388608,
+      "transfer": true,
+      "ms": 0.08080000000000354,
+      "remaining": 0,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 2,
+      "size": 8388608,
+      "transfer": false,
+      "ms": 2.3980999999999995,
+      "remaining": 8388608,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 3,
+      "size": 8388608,
+      "transfer": false,
+      "ms": 2.3308999999999997,
+      "remaining": 8388608,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 3,
+      "size": 8388608,
+      "transfer": true,
+      "ms": 0.37939999999998975,
+      "remaining": 0,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 4,
+      "size": 8388608,
+      "transfer": true,
+      "ms": 0.28419999999999845,
+      "remaining": 0,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 4,
+      "size": 8388608,
+      "transfer": false,
+      "ms": 5.139399999999995,
+      "remaining": 8388608,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 5,
+      "size": 8388608,
+      "transfer": false,
+      "ms": 2.8582000000000107,
+      "remaining": 8388608,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 5,
+      "size": 8388608,
+      "transfer": true,
+      "ms": 0.088799999999992,
+      "remaining": 0,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 6,
+      "size": 8388608,
+      "transfer": true,
+      "ms": 0.4756,
+      "remaining": 0,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 6,
+      "size": 8388608,
+      "transfer": false,
+      "ms": 2.6407999999999987,
+      "remaining": 8388608,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 7,
+      "size": 8388608,
+      "transfer": false,
+      "ms": 2.9317000000000064,
+      "remaining": 8388608,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 7,
+      "size": 8388608,
+      "transfer": true,
+      "ms": 0.11910000000000309,
+      "remaining": 0,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 8,
+      "size": 8388608,
+      "transfer": true,
+      "ms": 0.0636999999999972,
+      "remaining": 0,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 8,
+      "size": 8388608,
+      "transfer": false,
+      "ms": 2.5134000000000043,
+      "remaining": 8388608,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 9,
+      "size": 8388608,
+      "transfer": false,
+      "ms": 2.6677999999999997,
+      "remaining": 8388608,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 9,
+      "size": 8388608,
+      "transfer": true,
+      "ms": 0.12099999999999511,
+      "remaining": 0,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 10,
+      "size": 8388608,
+      "transfer": true,
+      "ms": 0.1635999999999882,
+      "remaining": 0,
+      "received": 8388608,
+      "sum": 10
+    },
+    {
+      "round": 10,
+      "size": 8388608,
+      "transfer": false,
+      "ms": 3.4705000000000013,
+      "remaining": 8388608,
+      "received": 8388608,
+      "sum": 10
+    }
+  ]
+}

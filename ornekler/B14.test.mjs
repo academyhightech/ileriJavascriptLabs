@@ -5,7 +5,19 @@ import { request } from "node:http";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { closeOnSignal, experiment, roomQueue, service, store } from "./B14.mjs";
+
+test("Kurulum hatası bağlantıyı kapatır ve asıl hatayı iletir", t => {
+  const failure = new Error("Tablo kurulamadı");
+  let connection;
+  t.mock.method(DatabaseSync.prototype, "exec", function () {
+    connection = this;
+    throw failure;
+  });
+  assert.throws(() => store(":memory:"), error => error === failure);
+  assert.equal(connection.isOpen, false);
+});
 
 async function start(t, file, hooks) {
   const server = service(file, hooks);
