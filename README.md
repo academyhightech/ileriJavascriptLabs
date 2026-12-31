@@ -96,3 +96,22 @@ Depo kökünde `node ornekler/EkC.ortam.mjs` ve `node ornekler/EkC.koltuk.ts` ko
 ```sh
 node --test ornekler/EkD.terimler.mjs
 ```
+
+## Ek E · Gişede hata ayıklama ve arama süresi
+
+[Salon testlerinde](ornekler/EkE.tani.mjs) ilk komut bilerek başarısız olur. İkinci komutta üç test de geçer. [Ölçüm deneyi](ornekler/EkE.olcum.mjs) iki aramanın sonuçlarını karşılaştırır ve yirmi turun sürelerini verir.
+
+```sh
+node ornekler/EkE.tani.mjs hata
+node --test ornekler/EkE.tani.mjs
+node ornekler/EkE.olcum.mjs
+```
+
+## Ek F · Haftalık testler
+
+Node.js 24.12 veya daha yeni bir 24.x sürümüyle örneklerin bağımlılıklarını kurun. [Haftalık test aracı](ornekler/EkF.hafta.mjs) için son sayıyı 1 ile 14 arasında seçin. 7 ve 11 için Chrome gerekir.
+
+```sh
+npm --prefix ornekler ci
+node ornekler/EkF.hafta.mjs 1
+```
